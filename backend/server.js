@@ -1,4 +1,5 @@
 const express = require("express");
+const helmet = require("helmet");
 const dotenv = require("dotenv").config();
 const cookieParser = require("cookie-parser");
 const { notFound, errorHandler } = require("./middlewares/errorMiddleware");
@@ -10,6 +11,18 @@ const PORT = process.env.PORT || 5000;
 connectDb();
 
 const app = express();
+
+// Security headers: prevent clickjacking / UI redressing
+app.use(
+  helmet({
+    frameguard: { action: "deny" },
+    contentSecurityPolicy: false,
+  })
+);
+app.use((req, res, next) => {
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+  next();
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
